@@ -316,12 +316,16 @@ class WaterTreatmentPlant:
         self,
         intake_flow_m3_per_second: float = 0.0,
         transfer_flow_m3_per_second: float = 0.0,
+        at=None,
     ) -> None:
         """Atomically synchronise sensor readings with physical plant state.
 
         Every required sensor must be present and every proposed reading must
         be valid before any sensor value or timestamp is mutated. If any
         reading is invalid, no sensor is updated.
+
+        *at* is an optional timezone-aware datetime used for all sensor
+        timestamps in this refresh (supports simulated clocks).
         """
 
         missing_keys = sorted(_REQUIRED_SENSOR_KEYS - self.sensors.keys())
@@ -341,12 +345,11 @@ class WaterTreatmentPlant:
         # Validate every proposed reading before mutating any sensor.
         for sensor_id, reading in proposed_readings.items():
             sensor = self.sensors[sensor_id]
-
             self._validate_reading(sensor_id, reading, sensor)
 
         # All readings validated: update every sensor consistently.
         for sensor_id, reading in proposed_readings.items():
-            self.sensors[sensor_id].update(reading)
+            self.sensors[sensor_id].update(reading, at=at)
 
     def total_water_volume_m3(self) -> float:
         """Return total water volume across all three tanks."""

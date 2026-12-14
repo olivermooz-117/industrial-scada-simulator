@@ -85,3 +85,22 @@ for controlling real industrial equipment.
 ## License
 
 MIT
+
+## Quick start – run a short simulation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+
+# Run the unit tests
+pytest
+
+# Run a short deterministic demo (uses SimulatedClock)
+python examples/run_short_simulation.pymkdir -p src/scada_simulator/time
+cat > src/scada_simulator/time/__init__.py << 'EOF'
+"""Simulation clock abstractions."""
+
+from scada_simulator.time.clock import Clock, RealClock, SimulatedClock
+
+__all__ = ["Clock", "RealClock", "SimulatedClock"]
