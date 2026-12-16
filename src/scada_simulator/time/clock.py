@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 
 class Clock(ABC):
@@ -13,16 +14,15 @@ class Clock(ABC):
     def now(self) -> datetime:
         """Return the current time (timezone-aware UTC preferred)."""
 
-    def advance(self, seconds: float) -> None:
+    def advance(self, seconds: float) -> None:  # noqa: B027
         """Advance time by the given number of seconds (no-op for real clocks)."""
-        pass
 
 
 class RealClock(Clock):
     """Wall-clock time (production / interactive use)."""
 
     def now(self) -> datetime:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
 
 class SimulatedClock(Clock):
@@ -30,7 +30,7 @@ class SimulatedClock(Clock):
 
     def __init__(self, start: datetime | None = None) -> None:
         if start is None:
-            start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+            start = datetime(2026, 1, 1, tzinfo=UTC)
         if start.tzinfo is None:
             raise ValueError("SimulatedClock requires a timezone-aware datetime.")
         self._current = start
@@ -39,6 +39,6 @@ class SimulatedClock(Clock):
         return self._current
 
     def advance(self, seconds: float) -> None:
-        if seconds < 0:
-            raise ValueError("Cannot advance clock by a negative amount.")
+        if not math.isfinite(seconds) or seconds < 0:
+            raise ValueError("Clock advance must be non-negative and finite.")
         self._current += timedelta(seconds=seconds)

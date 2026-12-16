@@ -1,6 +1,7 @@
 """Pump state machine."""
 
 import pytest
+
 from scada_simulator.domain import EquipmentState, Pump
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Short deterministic demonstration of the M1 simulation foundation."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scada_simulator.domain import WaterTreatmentPlant
 from scada_simulator.simulation import SimulationEngine
@@ -10,7 +10,7 @@ from scada_simulator.time import SimulatedClock
 
 def main() -> None:
     plant = WaterTreatmentPlant.create_default()
-    clock = SimulatedClock(datetime(2026, 6, 1, 8, 0, tzinfo=timezone.utc))
+    clock = SimulatedClock(datetime(2026, 6, 1, 8, 0, tzinfo=UTC))
     engine = SimulationEngine(plant, clock=clock)
 
     print("=== Industrial SCADA Simulator – M1 Demo ===")
@@ -34,7 +34,10 @@ def main() -> None:
 
     print()
     print(f"End time   : {clock.now().isoformat()}")
-    print(f"Final total water: {plant.total_water_volume_m3():.2f} m³ (should be conserved)")
+    print(
+        f"Final total water: {plant.total_water_volume_m3():.2f} m³ "
+        "(should be conserved)"
+    )
     print("Demo finished.")
 
 

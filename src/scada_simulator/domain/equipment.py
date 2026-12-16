@@ -1,11 +1,11 @@
 """Industrial equipment and pump operating states."""
 
-from dataclasses import dataclass
-from enum import Enum
 import math
+from dataclasses import dataclass
+from enum import StrEnum
 
 
-class EquipmentState(str, Enum):
+class EquipmentState(StrEnum):
     STOPPED = "stopped"
     RUNNING = "running"
     FAULTED = "faulted"

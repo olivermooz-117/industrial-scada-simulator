@@ -13,7 +13,6 @@ from scada_simulator.domain import (
 )
 from scada_simulator.simulation import SimulationEngine
 
-
 # --------------------------------------------------
 # Sensor tests
 # --------------------------------------------------
@@ -114,11 +113,6 @@ def test_tank_cannot_have_negative_volume():
 
     assert removed == 10
     assert tank.volume_m3 == 0
-
-
-def test_tank_rejects_invalid_capacity():
-    with pytest.raises(ValueError):
-        Tank("T1", "Raw Water", 0, 0)
 
 
 # --------------------------------------------------

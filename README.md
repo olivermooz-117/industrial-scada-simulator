@@ -17,7 +17,7 @@ monitoring and software reliability engineering.
 
 | Milestone | Description | Status |
 |---|---|---|
-| M1 | Industrial simulation foundation | In progress |
+| M1 | Industrial simulation foundation | Complete |
 | M2 | Modbus TCP communication | Planned |
 | M3 | SCADA data acquisition | Planned |
 | M4 | Alarm and event management | Planned |
@@ -70,6 +70,19 @@ Run tests:
 pytest
 ```
 
+Run the short deterministic demo:
+
+```bash
+python examples/run_short_simulation.py
+```
+
+Run lint and type checks:
+
+```bash
+ruff check .
+mypy src
+```
+
 Run tests with coverage:
 
 ```bash
@@ -85,22 +98,3 @@ for controlling real industrial equipment.
 ## License
 
 MIT
-
-## Quick start – run a short simulation
-
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-
-# Run the unit tests
-pytest
-
-# Run a short deterministic demo (uses SimulatedClock)
-python examples/run_short_simulation.pymkdir -p src/scada_simulator/time
-cat > src/scada_simulator/time/__init__.py << 'EOF'
-"""Simulation clock abstractions."""
-
-from scada_simulator.time.clock import Clock, RealClock, SimulatedClock
-
-__all__ = ["Clock", "RealClock", "SimulatedClock"]

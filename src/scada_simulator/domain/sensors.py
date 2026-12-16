@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
 import math
+from dataclasses import dataclass, field
+from datetime import datetime
 
 from scada_simulator.time.clock import Clock, RealClock
 
@@ -19,7 +19,7 @@ class Sensor:
     min_value: float
     max_value: float
     value: float
-    timestamp: datetime = field(default=None)  # type: ignore[assignment]
+    timestamp: datetime | None = None
     _clock: Clock = field(default_factory=RealClock, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -66,7 +66,8 @@ class Sensor:
         self.value = float(value)
         self.timestamp = new_ts
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, object]:
+        assert self.timestamp is not None  # set in __post_init__
         return {
             "sensor_id": self.sensor_id,
             "name": self.name,

@@ -1,7 +1,7 @@
 """Sensor construction, validation and update behaviour."""
 
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -39,7 +39,7 @@ def test_sensor_update_rejects_invalid_reading():
 
 
 def test_sensor_failed_update_preserves_timestamp():
-    clock = SimulatedClock(datetime(2026, 1, 1, tzinfo=timezone.utc))
+    clock = SimulatedClock(datetime(2026, 1, 1, tzinfo=UTC))
     sensor = Sensor("S1", "Pressure", "bar", 0, 10, 5, _clock=clock)
     previous = sensor.timestamp
     with pytest.raises(ValueError):
@@ -48,7 +48,7 @@ def test_sensor_failed_update_preserves_timestamp():
 
 
 def test_sensor_accepts_explicit_timestamp():
-    ts = datetime(2026, 3, 15, 12, 0, tzinfo=timezone.utc)
+    ts = datetime(2026, 3, 15, 12, 0, tzinfo=UTC)
     sensor = Sensor("S1", "Level", "%", 0, 100, 40)
     sensor.update(42.0, at=ts)
     assert sensor.timestamp == ts

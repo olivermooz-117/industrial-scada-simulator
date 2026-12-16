@@ -1,7 +1,7 @@
 """Tank capacity and volume operations."""
 
-import math
 import pytest
+
 from scada_simulator.domain import Tank
 
 

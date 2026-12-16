@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+from datetime import datetime
 
 from scada_simulator.domain.plant import Tank, WaterTreatmentPlant
-from scada_simulator.time.clock import Clock, RealClock, SimulatedClock
+from scada_simulator.time.clock import Clock, SimulatedClock
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,7 +19,7 @@ class SimulationStep:
     transfer_volume_m3: float
     intake_flow_m3_per_second: float
     transfer_flow_m3_per_second: float
-    timestamp: object  # datetime
+    timestamp: datetime
 
 
 class SimulationEngine:

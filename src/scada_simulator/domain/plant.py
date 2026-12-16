@@ -1,7 +1,10 @@
 """Water treatment facility and process storage models."""
 
-from dataclasses import dataclass, field
+from __future__ import annotations
+
 import math
+from dataclasses import dataclass, field
+from datetime import datetime
 
 from scada_simulator.domain.equipment import Pump
 from scada_simulator.domain.sensors import Sensor
@@ -206,7 +209,7 @@ class WaterTreatmentPlant:
                 )
 
     def _validate_initial_sensor_readings(self) -> None:
-        """Ensure tank level sensors match initial tank levels and flow readings are within physical limits."""
+        """Check level sensors match tanks and all readings are within limits."""
 
         expected_levels = {
             "raw_tank_level": self.raw_water_tank.level_percent,
@@ -236,7 +239,7 @@ class WaterTreatmentPlant:
             self._validate_reading(sensor_id, sensor.value, sensor)
 
     @classmethod
-    def create_default(cls) -> "WaterTreatmentPlant":
+    def create_default(cls) -> WaterTreatmentPlant:
         """Create the default simulated water treatment facility."""
 
         return cls(
@@ -316,7 +319,7 @@ class WaterTreatmentPlant:
         self,
         intake_flow_m3_per_second: float = 0.0,
         transfer_flow_m3_per_second: float = 0.0,
-        at=None,
+        at: datetime | None = None,
     ) -> None:
         """Atomically synchronise sensor readings with physical plant state.
 
