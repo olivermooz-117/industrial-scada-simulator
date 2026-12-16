@@ -182,6 +182,15 @@ reason and the timestamp at the start of the cycle. The pump stays
 faulted until it is reset explicitly. Trips on one pump do not affect
 the other. `PumpTrip` is the natural source of events for M4 alarms.
 
+### Snapshots
+
+`WaterTreatmentPlant.snapshot()` returns tanks, pumps, sensors and total
+volume as plain dictionaries, and `SimulationEngine.snapshot()` adds
+simulation time and the list of active pump faults. The result contains
+only JSON-compatible types and is a copy, so later steps do not change
+it. This is the single read interface for the M2 Modbus server and the
+M3 data-acquisition layer.
+
 ## 5. Simplifications and limitations
 
 M1 does not yet model:

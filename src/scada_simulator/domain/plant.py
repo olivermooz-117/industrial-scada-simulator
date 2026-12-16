@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from scada_simulator.domain.equipment import Pump
 from scada_simulator.domain.sensors import Sensor
@@ -353,6 +354,42 @@ class WaterTreatmentPlant:
         # All readings validated: update every sensor consistently.
         for sensor_id, reading in proposed_readings.items():
             self.sensors[sensor_id].update(reading, at=at)
+
+    def snapshot(self) -> dict[str, Any]:
+        """Return the full plant state as plain, JSON-serialisable data.
+
+        This is the single read interface for consumers such as the Modbus
+        server (M2) and data acquisition (M3), so they never reach into
+        domain objects. Keys of ``sensors`` are the stable sensor keys
+        (e.g. ``raw_tank_level``); tanks and pumps are keyed by their IDs.
+        """
+
+        tanks = (self.raw_water_tank, self.treatment_tank, self.clean_water_tank)
+        pumps = (self.intake_pump, self.transfer_pump)
+        return {
+            "tanks": {
+                t.tank_id: {
+                    "name": t.name,
+                    "capacity_m3": t.capacity_m3,
+                    "volume_m3": t.volume_m3,
+                    "level_percent": t.level_percent,
+                }
+                for t in tanks
+            },
+            "pumps": {
+                p.equipment_id: {
+                    "name": p.name,
+                    "state": p.state.value,
+                    "rated_flow_m3_per_second": p.rated_flow_m3_per_second,
+                    "fault_reason": p.fault_reason,
+                }
+                for p in pumps
+            },
+            "sensors": {
+                key: sensor.to_dict() for key, sensor in self.sensors.items()
+            },
+            "total_water_volume_m3": self.total_water_volume_m3(),
+        }
 
     def total_water_volume_m3(self) -> float:
         """Return total water volume across all three tanks."""

@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from scada_simulator.domain.equipment import Pump
 from scada_simulator.domain.plant import Tank, WaterTreatmentPlant
@@ -65,6 +66,21 @@ class SimulationEngine:
         if not math.isclose(removed, accepted, rel_tol=1e-12, abs_tol=1e-12):
             raise RuntimeError("Water transfer conservation error.")
         return accepted
+
+    def snapshot(self) -> dict[str, Any]:
+        """Return the plant snapshot plus simulation time and active faults."""
+
+        data = self.plant.snapshot()
+        data["simulation"] = {
+            "timestamp": self.clock.now().isoformat(),
+            "elapsed_seconds": self.elapsed_seconds,
+        }
+        data["active_faults"] = [
+            {"equipment_id": pump_id, "reason": pump["fault_reason"]}
+            for pump_id, pump in data["pumps"].items()
+            if pump["state"] == "faulted"
+        ]
+        return data
 
     @staticmethod
     def _interlock_reason(source: Tank, destination: Tank) -> str | None:

@@ -44,6 +44,7 @@ monitoring and software reliability engineering.
 - Deterministic process simulation
 - Water conservation validation
 - Pump protection interlocks (dry-run and high-high level trips)
+- JSON-serialisable plant snapshots for downstream consumers
 - Automated unit tests
 
 ## Architecture
