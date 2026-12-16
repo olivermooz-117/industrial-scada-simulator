@@ -43,6 +43,7 @@ monitoring and software reliability engineering.
 - Water treatment facility composition
 - Deterministic process simulation
 - Water conservation validation
+- Pump protection interlocks (dry-run and high-high level trips)
 - Automated unit tests
 
 ## Architecture

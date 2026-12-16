@@ -168,6 +168,20 @@ The total water volume should remain constant:
 
 raw tank + treatment tank + clean tank = total water
 
+### Protective interlocks
+
+Before moving any water in a cycle, the engine checks each running
+pump and trips it (state `FAULTED`, with a fault reason) when:
+
+- its source tank is empty (dry-run protection), or
+- its destination tank is full (high-high level protection).
+
+A pump that trips moves no water in that cycle. Each trip is reported
+once, in `SimulationStep.trips`, as a `PumpTrip` with the equipment ID,
+reason and the timestamp at the start of the cycle. The pump stays
+faulted until it is reset explicitly. Trips on one pump do not affect
+the other. `PumpTrip` is the natural source of events for M4 alarms.
+
 ## 5. Simplifications and limitations
 
 M1 does not yet model:
@@ -179,7 +193,8 @@ M1 does not yet model:
 - Pump curves
 - PLC register communication
 - Modbus TCP
-- Real industrial safety interlocks
+- Certified industrial safety interlocks (only simple dry-run and
+  high-high level trips are modelled)
 
 The treatment tank currently represents a process storage
 stage. Water transfer does not imply chemical purification.

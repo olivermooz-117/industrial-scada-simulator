@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 from datetime import datetime
 
+from scada_simulator.domain.equipment import Pump
 from scada_simulator.domain.plant import Tank, WaterTreatmentPlant
 from scada_simulator.time.clock import Clock, SimulatedClock
 
@@ -20,6 +21,20 @@ class SimulationStep:
     intake_flow_m3_per_second: float
     transfer_flow_m3_per_second: float
     timestamp: datetime
+    trips: tuple[PumpTrip, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class PumpTrip:
+    """A protective trip raised by the engine during one simulation cycle."""
+
+    equipment_id: str
+    reason: str
+    timestamp: datetime
+
+
+# Volumes at or below this are treated as empty/full (float residue guard).
+_VOLUME_EPSILON_M3 = 1e-9
 
 
 class SimulationEngine:
@@ -51,12 +66,58 @@ class SimulationEngine:
             raise RuntimeError("Water transfer conservation error.")
         return accepted
 
+    @staticmethod
+    def _interlock_reason(source: Tank, destination: Tank) -> str | None:
+        """Return a trip reason if running a pump would be unsafe, else None."""
+
+        if source.volume_m3 <= _VOLUME_EPSILON_M3:
+            return f"Dry run protection: {source.name} is empty."
+        if destination.available_capacity_m3 <= _VOLUME_EPSILON_M3:
+            return f"High-high level protection: {destination.name} is full."
+        return None
+
+    def _protect(
+        self, pump: Pump, source: Tank, destination: Tank, at: datetime
+    ) -> PumpTrip | None:
+        """Trip a running pump whose interlock condition is active."""
+
+        if not pump.is_running:
+            return None
+        reason = self._interlock_reason(source, destination)
+        if reason is None:
+            return None
+        pump.trip(reason)
+        return PumpTrip(pump.equipment_id, reason, at)
+
     def step(self, delta_seconds: float) -> SimulationStep:
         if not math.isfinite(delta_seconds) or delta_seconds <= 0:
             raise ValueError("Simulation interval must be positive and finite.")
 
         intake_volume = 0.0
         transfer_volume = 0.0
+
+        # Protective interlocks are evaluated before any water moves, using
+        # the time at the start of this cycle.
+        started_at = self.clock.now()
+        plant = self.plant
+        trips = tuple(
+            trip
+            for trip in (
+                self._protect(
+                    plant.intake_pump,
+                    plant.raw_water_tank,
+                    plant.treatment_tank,
+                    started_at,
+                ),
+                self._protect(
+                    plant.transfer_pump,
+                    plant.treatment_tank,
+                    plant.clean_water_tank,
+                    started_at,
+                ),
+            )
+            if trip is not None
+        )
 
         if self.plant.intake_pump.is_running:
             requested = (
@@ -99,4 +160,5 @@ class SimulationEngine:
             intake_flow_m3_per_second=intake_flow,
             transfer_flow_m3_per_second=transfer_flow,
             timestamp=now,
+            trips=trips,
         )
